@@ -34,11 +34,11 @@ The flame is split into four bodies: the panel, red, orange and yellow. You can 
 
 ## Firmware
 
-The clock shows the time big and centred, with the date and next alarm in small, faded text underneath. A key guide fades in over the keys when you press one. You set alarms with the keys or from your phone at http://blare.local, which is also where you pick the text and background colours.
+The clock shows the time big and centred, with the date and next alarm in small, faded text underneath. Press a key and a little guide fades in above the keys so you know what each one does. You can set alarms with the keys or from your phone at http://blare.local, and that page is also where you pick the text and background colours.
 
 ![Clock screens](images/firmware_screens.png)
 
-Build steps, keys and features are in [`Firmware/README.md`](Firmware/README.md).
+How to build and flash it, and what every key does, is in [`Firmware/README.md`](Firmware/README.md).
 
 ## Schematic
 

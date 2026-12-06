@@ -13,9 +13,9 @@ Arduino firmware for the Seeed XIAO ESP32-C3.
 
 ![Blare screens](../images/firmware_screens.png)
 
-The design is deliberately quiet. Each screen has one big value in the middle and two small, faded labels in the bottom corners, 10 px from each edge. Text is aligned on the visible ink rather than the text box, so the gaps on both sides match. When the keys do something, the bottom row turns into a key guide, with one label above each key. The guide shows the whole time you're editing, and for 3 seconds after you press any key.
+I wanted a clock you can glance at without it shouting at you. Each screen has one big value in the middle and two small, faded labels in the bottom corners, 10 px from each edge. The 10 px is measured to the visible ink, not the text box, so both sides really do match. When the keys do something, the bottom row turns into a key guide with one label above each key. It stays up the whole time you're editing, and for 3 seconds after any key press.
 
-The time uses [Digital Numbers](https://github.com/s-a/digital-numbers-font) and everything else uses [Inter](https://github.com/rsms/inter). Both are drawn anti-aliased with 4-bit glyphs, so the small faded labels look smooth.
+The time is in [Digital Numbers](https://github.com/s-a/digital-numbers-font) and everything else is in [Inter](https://github.com/rsms/inter). Both are drawn anti-aliased from 4-bit glyphs, which is what keeps the tiny faded labels from looking jagged.
 
 ## Building
 
@@ -59,7 +59,7 @@ Holding **Mode** or **Snooze** turns the screen off (standby). Alarms still ring
 
 - Up to 6 alarms, each with its own days of the week. If you tick no days, the alarm rings once and then switches itself off.
 - The alarm sound starts with single soft beeps. Every 30 seconds it moves to faster, higher beeps, and it stops on its own after 10 minutes. While it rings, the time pulses slowly.
-- Text and background colours are picked on a colour wheel on the web page. During the dim hours the background always turns black.
+- You pick the text and background colours on a colour wheel on the web page. During the dim hours the background goes black anyway.
 - 12 or 24-hour format.
 - The screen dims at night. The default is 22:00 to 07:00, and you can change it. It brightens for a few seconds whenever you press a key.
 
@@ -84,7 +84,7 @@ If the screen colours look inverted (a white background instead of black), chang
 
 ## Fonts
 
-`fonts/make_fonts.py` turns the TTF files in `fonts/src` into `blare/fonts.h`. It needs Python and Pillow (`pip install pillow`). The glyphs are rendered 4× larger and scaled down, with four sub-pixel positions each, so the letter spacing matches the design. Run the script again after changing the sizes or the characters in its `FONTS` list.
+`fonts/make_fonts.py` turns the TTF files in `fonts/src` into `blare/fonts.h`. It needs Python and Pillow (`pip install pillow`). The script draws every glyph 4× larger and scales it down, and it stores four sub-pixel positions per character. Without those the small text came out with uneven gaps between letters. Run it again after changing the sizes or the characters in its `FONTS` list.
 
 Both fonts are under the SIL Open Font License 1.1. The licence texts are in `fonts/src`.
 
@@ -93,4 +93,4 @@ Both fonts are under the SIL Open Font License 1.1. The licence texts are in `fo
 
 ## Previewing the screens
 
-`python preview/render_firmware.py` writes `preview/firmware_screens.png`. It reads `blare/fonts.h` and uses the same layout code as `ui.cpp`, and it also prints the left and right margins of every screen. If you change the layout in `ui.cpp`, make the same change in the script.
+`python preview/render_firmware.py` writes `preview/firmware_screens.png`. It reads `blare/fonts.h`, copies the layout code from `ui.cpp` and prints the left and right margin of every screen, which is how I checked the 10 px edges. If you change the layout in `ui.cpp`, make the same change in the script.
