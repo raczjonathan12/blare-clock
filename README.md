@@ -86,13 +86,6 @@ Print the case body and top plate in the orientation they have in their STEP fil
 
 The case and stand are designed with 0.3 mm of clearance. If your printer runs tight, scale the parts up a little or sand the lips.
 
-## Notes
-
-The XIAO's 3D model is missing from the STEP assembly because KiCad couldn't find the model file, so it doesn't show up in the renders. The footprint and the board itself are fine.
-
-The gerbers come straight from the final board in KiCad 10.
-
-Firmware will be added later.
 
 ## Credits
 
