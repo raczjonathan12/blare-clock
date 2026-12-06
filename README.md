@@ -76,7 +76,7 @@ Production/
   Accessories/Flame_Stand/         Base, Flame_Panel, Flame_Red, Flame_Orange, Flame_Yellow (STEP)
 PCB/                               KiCad 10 project, schematic PDF, BOM
 Art/flame_reference/               Flame artwork the stand is based on
-Firmware/                          Coming soon
+Firmware/                          Arduino firmware (XIAO ESP32-C3) + hardware test sketch
 images/                            Renders used in this README
 ```
 
