@@ -1,8 +1,10 @@
 # Blare Clock
 
-**The Leaning BLARE** is a small desk alarm clock built around a Seeed XIAO ESP32-C3. It has four Cherry MX switches on top, a display on the front, a buzzer inside, and USB-C power at the back. It also has an optional **Flame Stand** accessory: a base the clock drops into, with a three-colour flame rising behind it.
+The Leaning BLARE is a small desk alarm clock built around a Seeed XIAO ESP32-C3. It has four Cherry MX switches on top, a display on the front, a buzzer inside and USB-C power at the back.
 
-Built for Hack Club [Fabricate: Blare](https://fabricate.hackclub.com/docs/blare/submitting-your-project).
+I also made a Flame Stand for it: a base the clock drops into, with a three-colour flame rising up behind it.
+
+Made for Hack Club [Fabricate: Blare](https://fabricate.hackclub.com/docs/blare/submitting-your-project).
 
 ![Clock with the flame stand](images/clock_with_flame_stand.png)
 
@@ -12,59 +14,55 @@ Built for Hack Club [Fabricate: Blare](https://fabricate.hackclub.com/docs/blare
 |---|---|
 | ![Clock front](images/clock_case.png) | ![Clock back](images/clock_case_back.png) |
 
-### How the electronics fit in the case
+### How it fits in the case
 
-The case is shown see-through below so you can see the PCB, switches and display inside.
+These renders make the case see-through so you can see where the PCB, switches and display sit.
 
 | Angled | Top |
 |---|---|
 | ![Case fit](images/case_fit.png) | ![Case fit, top view](images/case_fit_top.png) |
 
-## Flame Stand accessory
+## Flame stand
 
-The stand is an L shape:
+The stand is L-shaped. The clock sits in the base, held in place by raised lips. The flame upright stands behind the USB-C side, opposite the screen, and has a hole so the cable can pass through.
 
-- **Base:** the clock drops in between raised lips.
-- **Flame upright:** stands behind the USB-C side, opposite the screen. It has an opening so the USB-C cable passes through it.
-
-The upright slots into the base, so you can swap in other designs later (horns, wings and so on).
+The upright slots into the base rather than being part of it, so I can make other designs later (horns, wings, whatever) and swap them in.
 
 ![Flame stand from behind](images/clock_with_flame_stand_back.png)
 
-Each colour layer of the flame is its own body: panel, red, orange and yellow. You can print it as one multi-colour print, or print each colour separately and glue them together. The colours match the reference art in [`Art/flame_reference`](Art/flame_reference): red `#E01B1B`, orange `#F7891F` and yellow `#FFD23F`. The panel and tab are the same colour as the case.
+The flame is split into four bodies: the panel, red, orange and yellow. You can print it as one multi-colour print, or print each colour on its own and glue them together. The colours match the reference art in [`Art/flame_reference`](Art/flame_reference): red `#E01B1B`, orange `#F7891F` and yellow `#FFD23F`. The panel and tab are the same colour as the case.
 
 ## Schematic
 
 ![Schematic](images/schematic.svg)
 
-PDF version: [`PCB/blare_schematic.pdf`](PCB/blare_schematic.pdf)
+There's also a PDF: [`PCB/blare_schematic.pdf`](PCB/blare_schematic.pdf)
 
 ## PCB
 
-2-layer board, 93.25 × 54.45 mm, 1.6 mm thick.
+The board is 2 layers, 93.25 × 54.45 mm and 1.6 mm thick.
 
 | Top | Bottom |
 |---|---|
 | ![PCB top](images/pcb_top.png) | ![PCB bottom](images/pcb_bottom.png) |
 
-- **ERC:** 0 errors, 0 warnings.
-- **DRC:** 0 errors and 0 unconnected items. The only warnings are 15 silkscreen warnings.
+ERC passes with no errors or warnings. DRC has no errors and no unconnected items. Its only warnings are 15 silkscreen ones.
 
 ## Bill of materials
 
 | Qty | Part | Notes |
 |---|---|---|
 | 1 | Seeed Studio XIAO ESP32-C3 | U1, through-hole footprint |
-| 4 | Cherry MX compatible switch | SW1–SW4, 1u PCB-mount |
-| 4 | Keycaps (1u, MX) | optional |
+| 4 | Cherry MX compatible switch | SW1 to SW4, 1u PCB mount |
+| 4 | 1u MX keycaps | optional |
 | 1 | Buzzer, 12 × 9.5 mm, 7.6 mm pin pitch | BZ1 |
-| 1 | 8-pin display module | plugs into J1 (1×8 2.54 mm pin socket) |
+| 1 | 8-pin display module | plugs into J1 |
 | 1 | 1×8 2.54 mm female pin socket | J1 |
-| 4 | M3 screws | PCB and top plate mounting (H1–H4) |
-| 1 | Custom PCB | made from [`Production/gerbers.zip`](Production/gerbers.zip) |
-| — | PLA filament | case colour, plus red, orange and yellow for the flame stand |
+| 4 | M3 screws | mount the PCB and top plate (H1 to H4) |
+| 1 | PCB | order it with [`Production/gerbers.zip`](Production/gerbers.zip) |
+| | PLA filament | case colour, plus red, orange and yellow for the flame stand |
 
-The PCB-only BOM that KiCad generated is in [`PCB/blare_bom.csv`](PCB/blare_bom.csv).
+KiCad's own BOM for the board is in [`PCB/blare_bom.csv`](PCB/blare_bom.csv).
 
 ## Repository layout
 
@@ -73,29 +71,29 @@ CAD/
   Blare_Clock.step                 Full assembly: case, PCB, switches, display
   Accessories/Flame_Stand.step     Flame stand only (base + flame), no case
 Production/
-  gerbers.zip                      Gerbers + drill files, ready for a PCB fab
+  gerbers.zip                      Gerbers and drill files, ready for a PCB fab
   Case/                            Case_Body.step, Top_Plate.step
   Accessories/Flame_Stand/         Base, Flame_Panel, Flame_Red, Flame_Orange, Flame_Yellow (STEP)
-PCB/                               KiCad 10 project (schematic + board), schematic PDF, BOM
+PCB/                               KiCad 10 project, schematic PDF, BOM
 Art/flame_reference/               Flame artwork the stand is based on
 Firmware/                          Coming soon
 images/                            Renders used in this README
 ```
 
-## Printing notes
+## Printing
 
-- Print the case body and the top plate in the orientation they have in their STEP files.
-- Print the base flat on its floor.
-- Print the flame parts flat on their back face.
-- The case and stand have a 0.3 mm fit clearance. If your printer runs tight, scale the parts slightly or sand the lips.
+Print the case body and top plate in the orientation they have in their STEP files. The base prints flat on its floor, and the flame parts print flat on their back face.
+
+The case and stand are designed with 0.3 mm of clearance. If your printer runs tight, scale the parts up a little or sand the lips.
 
 ## Notes
 
-- The XIAO 3D model isn't included in the STEP assembly (the KiCad model path couldn't be resolved), so it doesn't appear in the CAD renders. The footprint and the PCB itself are correct.
-- The gerbers were exported from the final KiCad board with KiCad 10.
-- The firmware will be added later.
+The XIAO's 3D model is missing from the STEP assembly because KiCad couldn't find the model file, so it doesn't show up in the renders. The footprint and the board itself are fine.
+
+The gerbers come straight from the final board in KiCad 10.
+
+Firmware will be added later.
 
 ## Credits
 
-- Flame artwork (`flicker_flame_C`): made for this project.
-- `layered_flames_openclipart_5556.png`: ["Flames" on Openclipart](https://openclipart.org/detail/5556/flames), public domain. Used only as a style reference.
+I made the flame artwork (`flicker_flame_C`) for this project. `layered_flames_openclipart_5556.png` is ["Flames" from Openclipart](https://openclipart.org/detail/5556/flames). It's public domain and I only used it as a style reference.
