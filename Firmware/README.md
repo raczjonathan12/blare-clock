@@ -4,15 +4,25 @@ Arduino firmware for the Seeed XIAO ESP32-C3.
 
 - [`blare/`](blare) is the clock firmware.
 - [`hardware_test/`](hardware_test) is a small sketch for checking a freshly built board. The screen shows "BLARE", and each key shows its number and beeps.
+- [`fonts/`](fonts) has the two fonts and the script that turns them into [`blare/fonts.h`](blare/fonts.h).
+- [`preview/`](preview) renders the screens to a PNG on a PC, using the same glyphs and layout code as the clock.
 
 > The firmware compiles, but it hasn't been tested on a built clock yet.
+
+## Screens
+
+![Blare screens](../images/firmware_screens.png)
+
+The design is deliberately quiet. Each screen has one big value in the middle and two small, faded labels in the bottom corners, 10 px from each edge. Text is aligned on the visible ink rather than the text box, so the gaps on both sides match. When the keys do something, the bottom row turns into a key guide, with one label above each key. The guide shows the whole time you're editing, and for 3 seconds after you press any key.
+
+The time uses [Digital Numbers](https://github.com/s-a/digital-numbers-font) and everything else uses [Inter](https://github.com/rsms/inter). Both are drawn anti-aliased with 4-bit glyphs, so the small faded labels look smooth.
 
 ## Building
 
 1. In Arduino IDE, install **esp32 by Espressif Systems** from the Boards Manager.
 2. From the Library Manager, install **Adafruit GFX Library** and **Adafruit ST7735 and ST7789 Library**.
 3. Open `blare/blare.ino` and choose the board **XIAO_ESP32C3**.
-4. Set **Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA)**. On the default scheme the firmware fills 89% of the app space, which leaves little room to grow.
+4. Set **Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA)**. On the default scheme the firmware fills over 90% of the app space, which leaves little room to grow.
 5. Upload.
 
 You can also build it with arduino-cli:
@@ -27,27 +37,29 @@ If your sketchbook or libraries are in a folder whose path has non-English chara
 
 The first time the clock starts, it opens a Wi-Fi network called **Blare-Setup**. Join it with your phone and a setup page opens. If it doesn't, go to http://192.168.4.1. Pick your Wi-Fi and time zone, then press Save. The clock gets its time from the internet and handles daylight saving on its own.
 
-After that, open **http://blare.local**, or the IP address shown on the clock's Wi-Fi screen. That page lets you edit the alarms, time format, time zone and dimming. It also has a button for changing the Wi-Fi network.
+After that, open **http://blare.local**, or the clock's IP address from your router. That page lets you edit the alarms, time format, time zone, dimming and colours. It also has a button for changing the Wi-Fi network.
 
 With no Wi-Fi you can still set the time by hand on the Set time screen. Without Wi-Fi, though, the time is lost when the power goes out, because the board has no backup clock chip.
 
 ## Keys
 
-| Key | Normal | While editing | While ringing |
+From the front, the keys are Mode, Up, Down and Snooze, left to right.
+
+| Key | Browsing | While editing | While ringing |
 |---|---|---|---|
-| SW1 Mode | Next screen: Clock, Alarms, Set time, Settings, Wi-Fi | Next field | does nothing |
-| SW2 Up | Next alarm / setting | Change value (hold to repeat) | does nothing |
-| SW3 Down | Previous alarm / setting | Change value (hold to repeat) | does nothing |
-| SW4 Snooze | Edit (OK). On the clock screen it cancels a snooze. On the Wi-Fi screen it starts Wi-Fi setup. | Save | Tap to stop, hold to snooze for 5 min |
+| Mode | Next screen: Clock, Alarms, Set time, Settings, Wi-Fi | Cancel on the first step, Back after that | does nothing |
+| Up / Down | Pick an alarm or a setting | Change the value (hold to repeat) | does nothing |
+| Snooze | Edit. On the clock it ends a snooze; on the Wi-Fi screen it starts Wi-Fi setup | Next, and Save on the last step | Tap to stop, hold to snooze for 5 min |
+
+Editing goes step by step. An alarm goes on/off, hours, minutes, then days. On the days step, Up and Down move left and right, Mode turns the selected day on or off, and Snooze saves. If you switch an alarm off on the first step, Snooze saves right away. Setting the time goes hours, minutes, day, month, year.
 
 Holding **Mode** or **Snooze** turns the screen off (standby). Alarms still ring in standby, and pressing any key turns the screen back on. If you leave a menu alone for 30 seconds, the clock goes back to the time screen and drops any unsaved changes.
 
 ## Features
 
 - Up to 6 alarms, each with its own days of the week. If you tick no days, the alarm rings once and then switches itself off.
-- The alarm sound starts with single soft beeps. Every 30 seconds it moves to faster, higher beeps, and it stops on its own after 10 minutes.
-- The time is shown large in flame colours, with the date and the next alarm (or the snooze countdown) underneath.
-- While the alarm rings, a flickering fire fills the screen behind the time.
+- The alarm sound starts with single soft beeps. Every 30 seconds it moves to faster, higher beeps, and it stops on its own after 10 minutes. While it rings, the time pulses slowly.
+- Text and background colours are picked on a colour wheel on the web page. During the dim hours the background always turns black.
 - 12 or 24-hour format.
 - The screen dims at night. The default is 22:00 to 07:00, and you can change it. It brightens for a few seconds whenever you press a key.
 
@@ -62,8 +74,23 @@ Holding **Mode** or **Snooze** turns the screen off (standby). Alarms still ring
 | `timekeeping.*` | Internet time (NTP) and manual time |
 | `alarms.*` | When to ring, snooze and stop |
 | `display.*` | Screen and backlight |
+| `gfx.*` | Anti-aliased text and icons, blended into the screen buffer |
+| `fonts.h` | Generated glyphs and icons (don't edit by hand) |
 | `ui.*` | Screens and what each key does |
 | `net.*` | Wi-Fi, setup page and the blare.local web page |
 | `timezones.*` | Time zone list, with daylight saving rules |
 
 If the screen colours look inverted (a white background instead of black), change `tft.invertDisplay(false)` to `true` in `display.cpp`.
+
+## Fonts
+
+`fonts/make_fonts.py` turns the TTF files in `fonts/src` into `blare/fonts.h`. It needs Python and Pillow (`pip install pillow`). The glyphs are rendered 4× larger and scaled down, with four sub-pixel positions each, so the letter spacing matches the design. Run the script again after changing the sizes or the characters in its `FONTS` list.
+
+Both fonts are under the SIL Open Font License 1.1. The licence texts are in `fonts/src`.
+
+- Digital Numbers © 2015 Stephan Ahlf, from [s-a/digital-numbers-font](https://github.com/s-a/digital-numbers-font)
+- Inter © 2020 The Inter Project Authors, from [google/fonts](https://github.com/google/fonts/tree/main/ofl/inter)
+
+## Previewing the screens
+
+`python preview/render_firmware.py` writes `preview/firmware_screens.png`. It reads `blare/fonts.h` and uses the same layout code as `ui.cpp`, and it also prints the left and right margins of every screen. If you change the layout in `ui.cpp`, make the same change in the script.

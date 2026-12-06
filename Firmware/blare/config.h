@@ -38,10 +38,8 @@ constexpr uint16_t rgb565(uint8_t r, uint8_t g, uint8_t b) {
   return (uint16_t)(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3));
 }
 
-// Flame stand colours
-constexpr uint16_t COL_RED    = rgb565(0xE0, 0x1B, 0x1B);
-constexpr uint16_t COL_ORANGE = rgb565(0xF7, 0x89, 0x1F);
-constexpr uint16_t COL_YELLOW = rgb565(0xFF, 0xD2, 0x3F);
-constexpr uint16_t COL_WHITE  = rgb565(0xFF, 0xFF, 0xFF);
-constexpr uint16_t COL_BLACK  = 0x0000;
-constexpr uint16_t COL_DIM    = rgb565(0x70, 0x40, 0x28);
+constexpr uint16_t rgb565(uint32_t rgb) {
+  return rgb565((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
+}
+
+constexpr uint16_t COL_BLACK = 0x0000;

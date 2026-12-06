@@ -60,6 +60,11 @@ static String pageStart(const char *title) {
          ".al{border:1px solid #333;border-radius:8px;padding:.5em .7em;margin:.5em 0}"
          ".days label{display:inline-block;margin:.3em .5em .1em 0}"
          "small{color:#999}"
+         "#pv{border-radius:8px;padding:1.2em 1em .6em;margin:.5em 0;text-align:center}"
+         "#pv b{display:block;font:300 3em monospace;letter-spacing:.05em}#pv span{opacity:.42;font-size:.8em}"
+         ".seg button{background:#222;border:1px solid #555;margin:.3em .3em .5em 0;padding:.4em 1em}"
+         ".seg button.on{background:#eee;color:#111}"
+         "#wh{display:block;width:240px;height:240px;touch-action:none;margin:.3em 0}"
          "</style></head><body><h1>Blare</h1>");
   return s;
 }
@@ -171,7 +176,51 @@ static void sendMainPage() {
   s += settings.dayBrightness;
   s += F(">%</label><label>Night brightness <input type=number name=nb min=0 max=100 step=10 value=");
   s += settings.nightBrightness;
-  s += F(">% <small>(0 = off)</small></label><button>Save</button></form>");
+  s += F(">% <small>(0 = off)</small></label>");
+
+  // Colour wheel: pick the text or the background colour, with a brightness slider and a live preview.
+  char fc[8], bc[8];
+  snprintf(fc, sizeof(fc), "#%06lX", (unsigned long)settings.textColor);
+  snprintf(bc, sizeof(bc), "#%06lX", (unsigned long)settings.bgColor);
+  s += F("<h2>Colours</h2><div id=pv><b>14:35</b><span>Sun 6 Dec</span></div>"
+         "<div class=seg><button type=button id=tf class=on>Text</button><button type=button id=tb>Background</button></div>"
+         "<canvas id=wh width=240 height=240></canvas>"
+         "<label>Brightness <input type=range id=vv min=0 max=100></label>"
+         "<input type=hidden name=fc id=fc value='");
+  s += fc;
+  s += F("'><input type=hidden name=bc id=bc value='");
+  s += bc;
+  s += F("'><small>The background turns black during the dim hours.</small><br>"
+         "<button>Save</button></form>"
+         "<script>"
+         "const W=document.getElementById('wh'),X=W.getContext('2d'),V=document.getElementById('vv'),"
+         "P=document.getElementById('pv'),F=document.getElementById('fc'),B=document.getElementById('bc');"
+         "let tgt=F;"
+         "const h2r=(h,s,v)=>{const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};"
+         "return[f(5),f(3),f(1)].map(x=>Math.round(x*255))};"
+         "const hx=c=>'#'+c.map(x=>x.toString(16).padStart(2,'0')).join('');"
+         "const r2h=hex=>{const n=parseInt(hex.slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,"
+         "mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);let h=0;if(d){h=mx==r?((g-b)/d)%6:mx==g?(b-r)/d+2:(r-g)/d+4;h*=60;"
+         "if(h<0)h+=360}return[h,mx?d/mx:0,mx]};"
+         "let hsv=[0,0,1];"
+         "function wheel(){const im=X.createImageData(240,240),v=hsv[2];for(let y=0;y<240;y++)for(let x=0;x<240;x++){"
+         "const dx=x-120,dy=y-120,r=Math.hypot(dx,dy)/118,i=(y*240+x)*4;if(r>1){im.data[i+3]=0;continue}"
+         "const c=h2r((Math.atan2(dy,dx)*180/Math.PI+360)%360,r,v);im.data.set([...c,255],i)}X.putImageData(im,0,0);"
+         "const a=hsv[0]*Math.PI/180,rr=hsv[1]*118;X.strokeStyle=v>.5?'#000':'#fff';X.lineWidth=2;X.beginPath();"
+         "X.arc(120+Math.cos(a)*rr,120+Math.sin(a)*rr,7,0,7);X.stroke()}"
+         "function show(){P.style.color=F.value;P.style.background=B.value}"
+         "function load(t){tgt=t;hsv=r2h(t.value);V.value=Math.round(hsv[2]*100);"
+         "document.getElementById('tf').className=t==F?'on':'';document.getElementById('tb').className=t==B?'on':'';wheel()}"
+         "function set(){tgt.value=hx(h2r(hsv[0],hsv[1],hsv[2]));show()}"
+         "function pick(e){const b=W.getBoundingClientRect(),x=(e.clientX-b.left)*240/b.width-120,"
+         "y=(e.clientY-b.top)*240/b.height-120;hsv[0]=(Math.atan2(y,x)*180/Math.PI+360)%360;"
+         "hsv[1]=Math.min(1,Math.hypot(x,y)/118);set();wheel()}"
+         "W.addEventListener('pointerdown',e=>{W.setPointerCapture(e.pointerId);pick(e)});"
+         "W.addEventListener('pointermove',e=>{if(e.buttons)pick(e)});"
+         "V.addEventListener('input',()=>{hsv[2]=V.value/100;set();wheel()});"
+         "document.getElementById('tf').onclick=()=>load(F);document.getElementById('tb').onclick=()=>load(B);"
+         "show();load(F);"
+         "</script>");
 
   s += F("<h2>Wi-Fi</h2><p><small>Connected to ");
   s += esc(ssid);
@@ -225,6 +274,8 @@ static void handleSave() {
   settings.dimEnd = constrain(server.arg("de").toInt(), 0, 23);
   settings.dayBrightness = constrain(server.arg("db").toInt(), 10, 100);
   settings.nightBrightness = constrain(server.arg("nb").toInt(), 0, 100);
+  if (server.arg("fc").length() == 7) settings.textColor = strtoul(server.arg("fc").c_str() + 1, nullptr, 16) & 0xFFFFFF;
+  if (server.arg("bc").length() == 7) settings.bgColor = strtoul(server.arg("bc").c_str() + 1, nullptr, 16) & 0xFFFFFF;
 
   for (uint8_t i = 0; i < MAX_ALARMS; i++) {
     AlarmCfg &a = settings.alarms[i];

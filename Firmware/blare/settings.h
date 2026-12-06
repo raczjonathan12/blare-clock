@@ -16,6 +16,8 @@ struct Settings {
   uint8_t dimEnd;           // hour it ends (same as start = no dimming)
   uint8_t dayBrightness;    // percent
   uint8_t nightBrightness;  // percent, 0 = backlight off at night
+  uint32_t textColor;       // 0xRRGGBB, picked in the web app
+  uint32_t bgColor;         // 0xRRGGBB, turns black during the dim hours
   AlarmCfg alarms[MAX_ALARMS];
 };
 

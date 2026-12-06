@@ -32,6 +32,14 @@ The upright slots into the base rather than being part of it, so I can make othe
 
 The flame is split into four bodies: the panel, red, orange and yellow. You can print it as one multi-colour print, or print each colour on its own and glue them together. The colours match the reference art in [`Art/flame_reference`](Art/flame_reference): red `#E01B1B`, orange `#F7891F` and yellow `#FFD23F`. The panel and tab are the same colour as the case.
 
+## Firmware
+
+The clock shows the time big and centred, with the date and next alarm in small, faded text underneath. A key guide fades in over the keys when you press one. You set alarms with the keys or from your phone at http://blare.local, which is also where you pick the text and background colours.
+
+![Clock screens](images/firmware_screens.png)
+
+Build steps, keys and features are in [`Firmware/README.md`](Firmware/README.md).
+
 ## Schematic
 
 ![Schematic](images/schematic.svg)
@@ -76,7 +84,11 @@ Production/
   Accessories/Flame_Stand/         Base, Flame_Panel, Flame_Red, Flame_Orange, Flame_Yellow (STEP)
 PCB/                               KiCad 10 project, schematic PDF, BOM
 Art/flame_reference/               Flame artwork the stand is based on
-Firmware/                          Arduino firmware (XIAO ESP32-C3) + hardware test sketch
+Firmware/
+  blare/                           Clock firmware (XIAO ESP32-C3)
+  hardware_test/                   Sketch for checking a freshly built board
+  fonts/                           Fonts and the script that converts them for the firmware
+  preview/                         Renders the clock screens to a PNG on a PC
 images/                            Renders used in this README
 ```
 
@@ -90,3 +102,5 @@ The case and stand are designed with 0.3 mm of clearance. If your printer runs t
 ## Credits
 
 I made the flame artwork (`flicker_flame_C`) for this project. `layered_flames_openclipart_5556.png` is ["Flames" from Openclipart](https://openclipart.org/detail/5556/flames). It's public domain and I only used it as a style reference.
+
+The clock face uses the fonts [Digital Numbers](https://github.com/s-a/digital-numbers-font) by Stephan Ahlf and [Inter](https://github.com/rsms/inter), both under the SIL Open Font License. See [`Firmware/README.md`](Firmware/README.md#fonts).
